@@ -587,18 +587,12 @@
       } catch(e) { tbody.innerHTML = '<tr><td colspan="7">Error al consultar.</td></tr>'; }
     }
 
-    // ==========================================
-    // 💳 CRÉDITOS (CUOTAS + INTERÉS)
+        // ==========================================
+    // 💳 CRÉDITOS (CUOTAS + INTERÉS BANCARIO)
     // ==========================================
     let creditosData = [];
     let creditoActivo = null;
 
-    function diasPeriodoCredito(periodicidad) {
-      const p = String(periodicidad || '').toLowerCase();
-      if (p.includes('quincenal')) return 15;
-      if (p.includes('semanal')) return 7;
-      return 30;
-    }
     function singularPeriodicidad(periodicidad) {
       const p = String(periodicidad || '').toLowerCase();
       if (p.includes('quincenal')) return 'quincenal';
@@ -611,11 +605,46 @@
       if (p.includes('semanal')) return 'semanales';
       return 'mensuales';
     }
-    function calcInteresCredito(monto, n, periodicidad, tasaPct) {
-      if (!tasaPct || tasaPct <= 0) return 0;
-      const dias = diasPeriodoCredito(periodicidad);
-      const meses = (Number(n) || 1) * dias / 30;
-      return Math.round((Number(monto) || 0) * (Number(tasaPct) / 100) * meses);
+
+    function tasaPeriodoCredito(tasaPct, periodicidad) {
+      const im = (Number(tasaPct) || 0) / 100;
+      if (im <= 0) return 0;
+      const p = String(periodicidad || '').toLowerCase();
+      if (p.includes('quincenal')) return Math.pow(1 + im, 0.5) - 1;
+      if (p.includes('semanal')) return Math.pow(1 + im, 7 / 30) - 1;
+      return im;
+    }
+
+    function calcularPlanCredito(monto, n, periodicidad, tasaPct) {
+      const P = Number(monto) || 0;
+      const N = Math.max(1, parseInt(n, 10) || 1);
+      const i = tasaPeriodoCredito(tasaPct, periodicidad);
+      const valores = [];
+
+      if (P <= 0) return { valores: new Array(N).fill(0), totalPagar: 0, interes: 0 };
+
+      if (i <= 0) {
+        const base = Math.floor(P / N);
+        for (let k = 1; k <= N; k++) valores.push(k === N ? P - base * (N - 1) : base);
+      } else {
+        let cuota = Math.round(P * i / (1 - Math.pow(1 + i, -N)));
+        let balance = P;
+        for (let k = 1; k <= N; k++) {
+          const interest = Math.round(balance * i);
+          if (k === N) {
+            valores.push(balance + interest);
+            balance = 0;
+          } else {
+            let amort = cuota - interest;
+            if (amort < 0) amort = 0;
+            balance = Math.max(0, balance - amort);
+            valores.push(cuota);
+          }
+        }
+      }
+
+      const total = valores.reduce((a, b) => a + b, 0);
+      return { valores: valores, totalPagar: total, interes: Math.max(0, total - P) };
     }
 
     async function cargarCreditos() {
@@ -729,7 +758,7 @@
       const cuotasEl = document.getElementById('credCuotas');
       if (cuotasEl) cuotasEl.value = '1';
       const perEl = document.getElementById('credPeriodicidad');
-      if (perEl) perEl.value = 'Quincenal';
+      if (perEl) perEl.value = 'Mensual';
       actualizarPreviewCredito();
       document.getElementById('modalCredito').style.display = 'flex';
     }
@@ -738,7 +767,7 @@
     function actualizarPreviewCredito() {
       const monto = Number(document.getElementById('credMonto')?.value) || 0;
       const n = Math.max(1, parseInt(document.getElementById('credCuotas')?.value, 10) || 1);
-      const per = document.getElementById('credPeriodicidad')?.value || 'Quincenal';
+      const per = document.getElementById('credPeriodicidad')?.value || 'Mensual';
       const tasa = Number(document.getElementById('credTasa')?.value) || 0;
       const lbl = document.getElementById('credFechaLbl');
       const prev = document.getElementById('credPreview');
@@ -751,21 +780,20 @@
         return;
       }
 
-      const interes = calcInteresCredito(monto, n, per, tasa);
-      const total = monto + interes;
-      const base = Math.floor(total / n);
-      const last = total - base * (n - 1);
-      const dias = diasPeriodoCredito(per);
-      const meses = Number((n * dias / 30).toFixed(2));
+      const plan = calcularPlanCredito(monto, n, per, tasa);
+      const total = plan.totalPagar;
+      const interes = plan.interes;
+      const primera = plan.valores[0] || 0;
+      const ultima = plan.valores[plan.valores.length - 1] || 0;
 
       let txt = `${n} ${n === 1 ? 'cuota' : 'cuotas'} ${n === 1 ? singularPeriodicidad(per) : pluralPeriodicidad(per)}`;
-      if (tasa > 0) {
-        txt += ` · Interés ${tasa}% mensual × ${meses} ${meses === 1 ? 'mes' : 'meses'} = $${formatterCOP.format(interes)}`;
-      }
+      if (tasa > 0) txt += ` · Interés total: $${formatterCOP.format(interes)}`;
+      else txt += ' · Sin interés';
       txt += ` · Total a pagar: $${formatterCOP.format(total)}`;
+
       if (n > 1) {
-        if (last === base) txt += ` · ${n} cuotas de $${formatterCOP.format(base)}`;
-        else txt += ` · ${n - 1} cuotas de $${formatterCOP.format(base)} y última de $${formatterCOP.format(last)}`;
+        if (ultima === primera) txt += ` · ${n} cuotas de $${formatterCOP.format(primera)}`;
+        else txt += ` · ${n - 1} cuotas de $${formatterCOP.format(primera)} y última de $${formatterCOP.format(ultima)}`;
       } else {
         txt += ` · Pago único de $${formatterCOP.format(total)}`;
       }
@@ -776,7 +804,7 @@
       const nombre = document.getElementById('credNombre').value.trim();
       const monto = Number(document.getElementById('credMonto').value);
       const n = Math.max(1, parseInt(document.getElementById('credCuotas')?.value, 10) || 1);
-      const periodicidad = document.getElementById('credPeriodicidad')?.value || 'Quincenal';
+      const periodicidad = document.getElementById('credPeriodicidad')?.value || 'Mensual';
       const tasaInteres = Number(document.getElementById('credTasa')?.value) || 0;
 
       if (!nombre || !monto || monto <= 0) return alert('Nombre y monto son obligatorios (monto > 0).');
@@ -991,6 +1019,7 @@
         }
       } catch(e) { alert('Error de conexión'); }
     }
+    
   </script>
 </body>
 </html>
