@@ -310,4 +310,77 @@
       try {
         const res = await fetch(API_URL + '?action=getClienteCreditos&cedula=' + encodeURIComponent(ced) + '&t=' + Date.now());
         const data = await res.json();
-        if (data.status !== 'success') { addBot('No pude consultar
+        if (data.status !== 'success') { addBot('No pude consultar. Intenta de nuevo.'); return; }
+        if (!data.creditos || !data.creditos.length) {
+          addBot(`No encontré créditos registrados para la cédula <strong>${esc(ced)}</strong>. Si crees que es un error, avísanos en tienda.`);
+          return;
+        }
+        renderCreditos(data);
+      } catch(e) {
+        addBot('Error de conexión. Revisa tu internet e intenta de nuevo.');
+      }
+    }
+
+    async function manejarTexto(texto) {
+      const t = String(texto || '').trim();
+      if (!t) return;
+
+      // 1) Cédula pura
+      if (/^[\d\s.\-]+$/.test(t) && t.replace(/\D/g, '').length >= 5) {
+        await consultarCedula(t);
+        return;
+      }
+
+      // 2) Intención de crédito sin cédula
+      if (/(credito|crédito|deuda|debo|cuota|saldo|pago|prestamo|préstamo)/i.test(t) && !/\d{5,}/.test(t)) {
+        addBot('Para consultar tus créditos, escribe tu número de cédula (solo números).');
+        return;
+      }
+
+      // 3) Resumen general de stock
+      if (/(resumen|general|todo|todos)/i.test(t) && /(prenda|prenda|stock|disponible|disponibles|catalogo|catálogo|inventario)/i.test(t)) {
+        await cargarProductos();
+        mostrarResumenStock();
+        return;
+      }
+
+      // 4) Búsqueda de prendas
+      await cargarProductos();
+      const encontrados = buscarProductos(t);
+      if (encontrados.length) {
+        renderProductos(encontrados, t);
+        return;
+      }
+
+      // 5) Si hay cédula embebida
+      const digits = t.replace(/\D/g, '');
+      if (digits.length >= 5 && digits.length <= 12) {
+        await consultarCedula(digits);
+        return;
+      }
+
+      addBot('No encontré coincidencias. Puedes:<br>• Escribir tu <strong>cédula</strong> para ver tus créditos.<br>• Escribir una prenda (ej: "blusas", "jeans", "vestidos") para ver stock.<br>• Escribir "resumen de stock" para ver todo el inventario.');
+    }
+
+    formEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = inputEl.value.trim();
+      if (!text) return;
+      addUser(text);
+      inputEl.value = '';
+      await manejarTexto(text);
+    });
+
+    // Inicio
+    (async function init() {
+      addBot(`🌹 <strong>Bienvenido a Shop Roses.</strong><br>Puedo ayudarte a consultar:<br>• Tus <strong>créditos y saldos</strong> (escribe tu cédula).<br>• <strong>Prendas disponibles y stock</strong> (escribe el nombre o categoría).`);
+      addQuickReplies([
+        { label: '💳 Consultar mi crédito', text: 'Consultar mi crédito' },
+        { label: '👗 Ver prendas disponibles', text: 'Ver prendas disponibles' },
+        { label: '📦 Resumen de stock', text: 'Resumen de stock' }
+      ]);
+      cargarProductos();
+    })();
+  </script>
+</body>
+</html>
