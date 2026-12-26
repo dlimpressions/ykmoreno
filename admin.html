@@ -319,13 +319,13 @@
     const API_URL = 'https://script.google.com/macros/s/AKfycbw7gnp6dx6DywtMtapzZttYTWaq1pG43XTNvpExw2IVkARrsHIiXUCSf7MhiizMJpJ9GA/exec';
     const formatterCOP = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0 });
 
-    function abrirPestana(tabId, btnElement) {
-      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      btnElement.classList.add('active');
-      btnElement.classList.add('active');
-    }
+     function abrirPestana(tabId, btnElement) {
+  document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btnElement.classList.add('active');
+  if (tabId === 'tab-creditos') cargarCreditos();
+}
 
     document.getElementById('cfgPuntosActivo')?.addEventListener('change', function() {
       const txt = document.getElementById('txtEstadoPuntos');
