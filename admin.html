@@ -110,6 +110,7 @@
       <button class="tab-btn" onclick="abrirPestana('tab-inventario', this)">📦 Inventario</button>
       <button class="tab-btn" onclick="abrirPestana('tab-historial', this)">📈 Historial</button>
       <button class="tab-btn" onclick="abrirPestana('tab-ajustes', this)">⚙️ Ajustes</button>
+      <button class="tab-btn" onclick="abrirPestana('tab-creditos', this)">💳 Créditos</button>
     </div>
 
     <!-- PESTAÑA 1: RESUMEN -->
@@ -224,6 +225,92 @@
         <button class="btn btn-cache" onclick="limpiarCache()">🗑️ Limpiar Caché de las Tablets</button>
         <p style="font-size:0.75rem; color:var(--dim); margin-top: 10px;">Úsalo si hiciste cambios directos en Google Sheets y no se reflejan en la tablet.</p>
       </div>
+
+          <!-- ============ TAB CREDITOS ============ -->
+    <div id="tab-creditos" class="tab-content">
+      <h2>💳 Gestión de Créditos</h2>
+
+      <div class="grid-stats">
+        <div class="card"><h3>Total Prestado</h3><p id="credTotalPrestado">$0</p></div>
+        <div class="card highlight"><h3>Total Recuperado</h3><p id="credTotalRecuperado">$0</p></div>
+        <div class="card coupons"><h3>Saldo Pendiente</h3><p id="credSaldoPendiente">$0</p></div>
+        <div class="card" style="border-color: var(--danger); background: rgba(255,77,109,0.05);">
+          <h3>Vencidos</h3>
+          <p id="credVencidos" style="color: var(--danger);">0</p>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; align-items: center;">
+        <button class="btn btn-green" onclick="abrirModalCredito()">➕ Nuevo Crédito</button>
+        <input type="text" id="buscarCredito" placeholder="🔍 Buscar por nombre o cédula..." oninput="filtrarCreditos()" style="flex: 1; min-width: 200px; padding: 10px 15px; border-radius: 50px; border: 1px solid #444; background: #0a0810; color: white; outline: none;">
+        <select id="filtroEstadoCredito" onchange="filtrarCreditos()" style="padding: 10px 15px; border-radius: 50px; border: 1px solid #444; background: #0a0810; color: white; outline: none; cursor: pointer;">
+          <option value="todos">Todos</option>
+          <option value="activo">Activos</option>
+          <option value="vencido">Vencidos</option>
+          <option value="pagado">Pagados</option>
+        </select>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Monto</th>
+            <th>Abonado</th>
+            <th>Saldo</th>
+            <th>Vence</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaCreditos"><tr><td colspan="9">Cargando...</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- MODAL NUEVO CRÉDITO -->
+    <div id="modalCredito" onclick="if(event.target===this) cerrarModalCredito()" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
+      <div style="background: #17141f; border: 1px solid #e68caf; border-radius: 16px; padding: 30px; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto;">
+        <h2 style="color: #e68caf; font-family: 'Playfair Display', serif; margin-bottom: 20px; font-size: 1.4rem;">➕ Nuevo Crédito</h2>
+        <input type="text" id="credNombre" placeholder="Nombre completo *" style="width: 100%; padding: 12px; margin-bottom: 10px; background: #0a0810; border: 1px solid #444; border-radius: 8px; color: white; outline: none;">
+        <input type="text" id="credCedula" placeholder="Cédula" style="width: 100%; padding: 12px; margin-bottom: 10px; background: #0a0810; border: 1px solid #444; border-radius: 8px; color: white; outline: none;">
+        <input type="text" id="credCelular" placeholder="Celular" style="width: 100%; padding: 12px; margin-bottom: 10px; background: #0a0810; border: 1px solid #444; border-radius: 8px; color: white; outline: none;">
+        <input type="number" id="credMonto" placeholder="Monto del crédito ($) *" style="width: 100%; padding: 12px; margin-bottom: 10px; background: #0a0810; border: 1px solid #444; border-radius: 8px; color: white; outline: none;">
+        <input type="number" id="credCupo" placeholder="Cupo máximo del cliente ($)" style="width: 100%; padding: 12px; margin-bottom: 10px; background: #0a0810; border: 1px solid #444; border-radius: 8px; color: white; outline: none;">
+        <label style="color: #b0a5b3; font-size: 0.85rem; display: block; margin-bottom: 5px;">Fecha de pago acordada:</label>
+        <input type="date" id="credFechaVenc" style="width: 100%; padding: 12px; margin-bottom: 10px; background: #0a0810; border: 1px solid #444; border-radius: 8px; color: white; outline: none;">
+        <input type="text" id="credNotas" placeholder="Notas (opcional)" style="width: 100%; padding: 12px; margin-bottom: 15px; background: #0a0810; border: 1px solid #444; border-radius: 8px; color: white; outline: none;">
+        <div style="display: flex; gap: 10px;">
+          <button onclick="cerrarModalCredito()" style="flex: 1; padding: 15px; background: transparent; border: 1px solid #444; border-radius: 8px; color: white; cursor: pointer;">Cancelar</button>
+          <button onclick="guardarCredito()" style="flex: 1; padding: 15px; background: #e68caf; color: #0a0810; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Guardar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL ABONAR -->
+    <div id="modalAbono" onclick="if(event.target===this) cerrarModalAbono()" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
+      <div style="background: #17141f; border: 1px solid #2ecc71; border-radius: 16px; padding: 30px; width: 100%; max-width: 420px;">
+        <h2 style="color: #2ecc71; font-family: 'Playfair Display', serif; margin-bottom: 10px; font-size: 1.4rem;">💰 Registrar Abono</h2>
+        <p id="abonoCreditoInfo" style="color: #b0a5b3; font-size: 0.85rem; margin-bottom: 20px;"></p>
+        <input type="number" id="abonoMonto" placeholder="Monto del abono ($) *" style="width: 100%; padding: 12px; margin-bottom: 10px; background: #0a0810; border: 1px solid #444; border-radius: 8px; color: white; outline: none;">
+        <input type="text" id="abonoNotas" placeholder="Notas (opcional)" style="width: 100%; padding: 12px; margin-bottom: 15px; background: #0a0810; border: 1px solid #444; border-radius: 8px; color: white; outline: none;">
+        <div style="display: flex; gap: 10px;">
+          <button onclick="cerrarModalAbono()" style="flex: 1; padding: 15px; background: transparent; border: 1px solid #444; border-radius: 8px; color: white; cursor: pointer;">Cancelar</button>
+          <button onclick="guardarAbono()" style="flex: 1; padding: 15px; background: #2ecc71; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Registrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL HISTORIAL -->
+    <div id="modalHistorial" onclick="if(event.target===this) cerrarModalHistorial()" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 10000; align-items: center; justify-content: center; padding: 20px;">
+      <div style="background: #17141f; border: 1px solid #f0cc55; border-radius: 16px; padding: 30px; width: 100%; max-width: 500px; max-height: 85vh; overflow-y: auto;">
+        <h2 style="color: #f0cc55; font-family: 'Playfair Display', serif; margin-bottom: 20px; font-size: 1.4rem;">📋 Historial de Abonos</h2>
+        <div id="historialContenido"></div>
+        <button onclick="cerrarModalHistorial()" style="width: 100%; margin-top: 20px; padding: 15px; background: #e68caf; color: #0a0810; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">Cerrar</button>
+      </div>
+    </div>
+      
     </div>
 
   </div>
@@ -236,6 +323,7 @@
       document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
       document.getElementById(tabId).classList.add('active');
+      btnElement.classList.add('active');
       btnElement.classList.add('active');
     }
 
@@ -467,6 +555,222 @@
         } else { tbody.innerHTML = '<tr><td colspan="7">No hay ventas en este rango.</td></tr>'; }
       } catch(e) { tbody.innerHTML = '<tr><td colspan="7">Error al consultar.</td></tr>'; }
     }
+
+        // ==========================================
+    // 💳 CRÉDITOS
+    // ==========================================
+    let creditosData = [];
+    let creditoActivo = null;
+
+    async function cargarCreditos() {
+      const tbody = document.getElementById('tablaCreditos');
+      if (tbody) tbody.innerHTML = '<tr><td colspan="9">Cargando...</td></tr>';
+      try {
+        const res = await fetch(API_URL + '?action=getCreditos&t=' + Date.now());
+        const data = await res.json();
+        if (data.status === 'success') {
+          creditosData = data.creditos || [];
+          document.getElementById('credTotalPrestado').textContent = '$' + formatterCOP.format(data.stats.totalPrestado);
+          document.getElementById('credTotalRecuperado').textContent = '$' + formatterCOP.format(data.stats.totalRecuperado);
+          document.getElementById('credSaldoPendiente').textContent = '$' + formatterCOP.format(data.stats.saldoPendiente);
+          document.getElementById('credVencidos').textContent = data.stats.vencidos;
+          renderCreditos();
+        } else {
+          tbody.innerHTML = '<tr><td colspan="9" style="color:red;">Error: ' + (data.message || 'desconocido') + '</td></tr>';
+        }
+      } catch(e) {
+        console.error(e);
+        if (tbody) tbody.innerHTML = '<tr><td colspan="9" style="color:red;">Error de conexión.</td></tr>';
+      }
+    }
+
+    function renderCreditos() {
+      const tbody = document.getElementById('tablaCreditos');
+      const filtro = (document.getElementById('filtroEstadoCredito')?.value || 'todos').toLowerCase();
+      const busqueda = (document.getElementById('buscarCredito')?.value || '').toLowerCase().trim();
+
+      const filtrados = creditosData.filter(c => {
+        const estado = (c.estado || '').toLowerCase();
+        const matchEstado = filtro === 'todos' || estado === filtro;
+        const matchBusqueda = !busqueda || (c.nombre || '').toLowerCase().includes(busqueda) || (c.cedula || '').toLowerCase().includes(busqueda);
+        return matchEstado && matchBusqueda;
+      });
+
+      if (!filtrados.length) {
+        tbody.innerHTML = '<tr><td colspan="9">No hay créditos que coincidan.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtrados.map(c => {
+        const estadoColor = c.estado === 'Pagado' ? 'var(--success)' : (c.estado === 'Vencido' ? 'var(--danger)' : (c.estado === 'Cancelado' ? 'var(--dim)' : 'var(--gold)'));
+        const sinSaldo = c.saldo <= 0 || c.estado === 'Cancelado';
+        const diasExtra = c.diasVencido > 0 ? ` (${c.diasVencido}d)` : '';
+        const fechaVencFmt = (c.fechaVenc && String(c.fechaVenc).trim()) || '-';
+        const botonCancelar = c.estado !== 'Cancelado'
+          ? `<button class="btn btn-sm btn-red" onclick="cancelarCredito('${c.id}')" title="Cancelar crédito">✕</button>`
+          : '';
+        return `
+          <tr>
+            <td style="font-size: 0.75rem;">${c.id}</td>
+            <td>
+              <strong>${c.nombre}</strong>
+              ${c.cedula ? `<br><span style="font-size: 0.75rem; color: var(--dim);">CC ${c.cedula}</span>` : ''}
+              ${c.celular ? `<br><span style="font-size: 0.75rem; color: var(--dim);">📱 ${c.celular}</span>` : ''}
+              ${c.cupo > 0 ? `<br><span style="font-size: 0.75rem; color: var(--gold);">Cupo: $${formatterCOP.format(c.cupo)}</span>` : ''}
+            </td>
+            <td style="font-size: 0.8rem;">${c.fecha}</td>
+            <td>$${formatterCOP.format(c.monto)}</td>
+            <td style="color: var(--success); font-weight: bold;">$${formatterCOP.format(c.pagado)}</td>
+            <td style="color: ${c.saldo > 0 ? 'var(--danger)' : 'var(--success)'}; font-weight: bold;">$${formatterCOP.format(c.saldo)}</td>
+            <td style="font-size: 0.8rem;">${fechaVencFmt}</td>
+            <td><span style="color: ${estadoColor}; font-weight: bold; font-size: 0.8rem;">${c.estado}${diasExtra}</span></td>
+            <td style="white-space: nowrap;">
+              <button class="btn btn-sm btn-green" onclick="abrirModalAbono('${c.id}')" ${sinSaldo ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>💰</button>
+              <button class="btn btn-sm" style="background: var(--gold); color: black;" onclick="verHistorial('${c.id}')">📋</button>
+              ${botonCancelar}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function filtrarCreditos() { renderCreditos(); }
+
+    function abrirModalCredito() {
+      ['credNombre','credCedula','credCelular','credMonto','credCupo','credFechaVenc','credNotas'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.getElementById('modalCredito').style.display = 'flex';
+    }
+    function cerrarModalCredito() { document.getElementById('modalCredito').style.display = 'none'; }
+
+    async function guardarCredito() {
+      const nombre = document.getElementById('credNombre').value.trim();
+      const monto = Number(document.getElementById('credMonto').value);
+      if (!nombre || !monto || monto <= 0) return alert('Nombre y monto son obligatorios (monto > 0).');
+
+      const payload = {
+        action: 'crearCredito',
+        nombre,
+        cedula: document.getElementById('credCedula').value.trim(),
+        celular: document.getElementById('credCelular').value.trim(),
+        monto,
+        cupo: Number(document.getElementById('credCupo').value) || 0,
+        fechaVenc: document.getElementById('credFechaVenc').value,
+        notas: document.getElementById('credNotas').value.trim()
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          cerrarModalCredito();
+          cargarCreditos();
+        } else {
+          alert('Error: ' + (data.message || 'desconocido'));
+        }
+      } catch(e) { alert('Error de conexión'); }
+    }
+
+    function abrirModalAbono(idCredito) {
+      const cred = creditosData.find(c => c.id === idCredito);
+      if (!cred) return;
+      creditoActivo = cred;
+      document.getElementById('abonoCreditoInfo').textContent = `Cliente: ${cred.nombre} · Saldo pendiente: $${formatterCOP.format(cred.saldo)}`;
+      document.getElementById('abonoMonto').value = '';
+      document.getElementById('abonoNotas').value = '';
+      document.getElementById('modalAbono').style.display = 'flex';
+    }
+    function cerrarModalAbono() { document.getElementById('modalAbono').style.display = 'none'; creditoActivo = null; }
+
+    async function guardarAbono() {
+      if (!creditoActivo) return;
+      const monto = Number(document.getElementById('abonoMonto').value);
+      if (!monto || monto <= 0) return alert('Ingresa un monto válido.');
+      if (monto > creditoActivo.saldo) return alert(`El abono no puede superar el saldo ($${formatterCOP.format(creditoActivo.saldo)}).`);
+
+      const payload = {
+        action: 'registrarAbono',
+        idCredito: creditoActivo.id,
+        monto,
+        notas: document.getElementById('abonoNotas').value.trim()
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          cerrarModalAbono();
+          cargarCreditos();
+        } else {
+          alert('Error: ' + (data.message || 'desconocido'));
+        }
+      } catch(e) { alert('Error de conexión'); }
+    }
+
+    function verHistorial(idCredito) {
+      const cred = creditosData.find(c => c.id === idCredito);
+      if (!cred) return;
+
+      const abonos = cred.abonos || [];
+      let html = `<div style="margin-bottom: 20px; background: #0a0810; padding: 15px; border-radius: 8px; border: 1px solid #444;">
+        <p style="margin: 5px 0; color: #e68caf;"><strong>Cliente:</strong> ${cred.nombre}</p>
+        ${cred.cedula ? `<p style="margin: 5px 0;"><strong>Cédula:</strong> ${cred.cedula}</p>` : ''}
+        ${cred.celular ? `<p style="margin: 5px 0;"><strong>Celular:</strong> ${cred.celular}</p>` : ''}
+        <p style="margin: 5px 0;"><strong>Monto original:</strong> $${formatterCOP.format(cred.monto)}</p>
+        <p style="margin: 5px 0; color: #2ecc71;"><strong>Total abonado:</strong> $${formatterCOP.format(cred.pagado)}</p>
+        <p style="margin: 5px 0; color: ${cred.saldo > 0 ? '#ff4d6d' : '#2ecc71'};"><strong>Saldo:</strong> $${formatterCOP.format(cred.saldo)}</p>
+        ${cred.cupo > 0 ? `<p style="margin: 5px 0; color: #f0cc55;"><strong>Cupo del cliente:</strong> $${formatterCOP.format(cred.cupo)}</p>` : ''}
+        ${cred.notas ? `<p style="margin: 5px 0; font-size: 0.85rem; color: #b0a5b3;"><strong>Notas:</strong> ${cred.notas}</p>` : ''}
+      </div>`;
+
+      if (!abonos.length) {
+        html += '<p style="color: #b0a5b3; text-align: center;">No hay abonos registrados aún.</p>';
+      } else {
+        html += '<div style="display: flex; flex-direction: column; gap: 8px;">';
+        abonos.forEach(a => {
+          html += `<div style="background: #0a0810; padding: 12px; border-radius: 8px; border-left: 3px solid #2ecc71;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong style="color: #2ecc71;">+$${formatterCOP.format(a.monto)}</strong>
+              <span style="color: #b0a5b3; font-size: 0.85rem;">${a.fecha}</span>
+            </div>
+            ${a.notas ? `<p style="font-size: 0.8rem; color: #b0a5b3; margin-top: 5px;">${a.notas}</p>` : ''}
+          </div>`;
+        });
+        html += '</div>';
+      }
+
+      document.getElementById('historialContenido').innerHTML = html;
+      document.getElementById('modalHistorial').style.display = 'flex';
+    }
+    function cerrarModalHistorial() { document.getElementById('modalHistorial').style.display = 'none'; }
+
+    async function cancelarCredito(idCredito) {
+      if (!confirm(`¿Cancelar el crédito ${idCredito}? Quedará marcado como cancelado y no contará en estadísticas.`)) return;
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'cancelarCredito', idCredito })
+        });
+        const data = await res.json();
+        if (data.status === 'success') {
+          cargarCreditos();
+        } else {
+          alert('Error: ' + (data.message || 'desconocido'));
+        }
+      } catch(e) { alert('Error de conexión'); }
+    }
+    
   </script>
 </body>
 </html>
