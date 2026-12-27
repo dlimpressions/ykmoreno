@@ -1,8 +1,8 @@
 // ==========================================================
-// SHOP ROSES · Catálogo (Puntos On/Off, Cupones y Blindado)
+// YK MORENO · Catálogo (Puntos On/Off, Cupones y Blindado)
 // ==========================================================
 
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw7gnp6dx6DywtMtapzZttYTWaq1pG43XTNvpExw2IVkARrsHIiXUCSf7MhiizMJpJ9GA/exec';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2PEEGbuX_jHPqye8a4qaheFUyfdxsyj8j5DZB-2St_7pi47RM1wPG_P-TvJGzsiT4XQ/exec';
 
 const formatterCOP = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0 });
 function formatMoney(amount) { return '$' + formatterCOP.format(amount); }
@@ -39,7 +39,7 @@ const comboHint = $('#comboHint');
 const toastContainer = $('#toastContainer');
 
 function getFirstImage(urlString) {
-  if (!urlString) return 'https://via.placeholder.com/500/17141f/e68caf?text=Shop+Roses';
+  if (!urlString) return 'https://via.placeholder.com/500/17141f/e68caf?text=YK+MORENO';
   return urlString.split(',')[0].trim();
 }
 
@@ -154,7 +154,7 @@ function renderCatalogo() {
         <div class="card-image">
           ${tieneDesc ? `<span class="discount-badge">-${pct}%</span>` : ''}
           ${puntosHTML}
-          <img src="${imgPrincipal}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x500/17141f/e68caf?text=Shop+Roses'">
+          <img src="${imgPrincipal}" loading="lazy" onerror="this.src='https://via.placeholder.com/400x500/17141f/e68caf?text=YK+MORENO'">
           <span class="stock-tag ${soldOut ? 'soldout' : ''}">${soldOut ? 'Agotado' : p.Stock + ' disponibles'}</span>
         </div>
         <div class="card-body">
@@ -193,7 +193,7 @@ function abrirModal(id) {
   if (!p) return;
   
   const imagenes = getAllImages(p.ImagenURL);
-  const mainImg = imagenes.length > 0 ? imagenes[0] : 'https://via.placeholder.com/500/17141f/e68caf?text=Shop+Roses';
+  const mainImg = imagenes.length > 0 ? imagenes[0] : 'https://via.placeholder.com/500/17141f/e68caf?text=YK+MORENO';
   
   let thumbsHTML = '';
   if (imagenes.length > 1) {
@@ -306,7 +306,7 @@ window.agregarAlCarrito = function(id) {
     
     carrito.push({ 
       id: p.ID, nombre: p.Nombre, precio: Number(p.Precio_Actual), precioAntes: Number(p.Precio_Antes) || Number(p.Precio_Actual),
-      costo: Number(p.Costo) || 0, talla: tallaElegida, proveedor: p.Proveedor || 'Shop Roses', imagen: fotoElegida, 
+      costo: Number(p.Costo) || 0, talla: tallaElegida, proveedor: p.Proveedor || 'YK MORENO', imagen: fotoElegida, 
       puntos: puntosItem, cantidad: 1 
     }); 
   }
