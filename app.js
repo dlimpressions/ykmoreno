@@ -2,7 +2,7 @@
 // YK MORENO · Catálogo (Puntos On/Off, Cupones y Blindado)
 // ==========================================================
 
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2PEEGbuX_jHPqye8a4qaheFUyfdxsyj8j5DZB-2St_7pi47RM1wPG_P-TvJGzsiT4XQ/exec';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw-Q77qQCYtqNbIzYuxBHVsppDQhhKVxMB8pyNgNjtE3lx4s7U8Rl74ZGZVrUWY7eq9aQ/exec';
 
 const formatterCOP = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0 });
 function formatMoney(amount) { return '$' + formatterCOP.format(amount); }
