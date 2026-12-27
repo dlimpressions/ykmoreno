@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Shop Roses · Admin</title>
+  <title>YK MORENO · Admin</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     :root { --bg: #0a0810; --surface: #17141f; --surface-hi: #1f1b2b; --rose: #e68caf; --gold: #f0cc55; --text: #f5f0f3; --dim: #6e6472; --success: #2ecc71; --danger: #ff4d6d; }
@@ -90,7 +90,7 @@
 <body>
 
   <div id="loginScreen">
-    <h2>🌹 Admin Shop Roses</h2>
+    <h2>👕 Admin YK MORENO</h2>
     <input type="password" id="accessCode" placeholder="Clave de administrador">
     <button onclick="verificarAcceso()">Entrar</button>
     <p id="loginError">Clave incorrecta.</p>
@@ -98,7 +98,7 @@
 
   <div id="appContent" class="hidden-app">
     <h1>
-      🌹 Shop Roses · Admin 
+      👕 YK MORENO · Admin 
       <div class="btn-group">
         <button class="btn" onclick="cargarTodo()">↻ Actualizar Datos</button>
       </div>
@@ -517,7 +517,7 @@
               <tr>
                 <td style="font-size:0.75rem; color:var(--dim);">${p.ID}</td>
                 <td>${p.Nombre || p.nombre}</td>
-                <td>${p.Proveedor || 'Shop Roses'}</td>
+                <td>${p.Proveedor || 'YK MORENO'}</td>
                 <td>
                   <input type="number" id="stock-${p.ID}" value="${p.Stock !== undefined ? p.Stock : p.stock}" style="width:70px; padding:5px; border-radius:5px; border:1px solid #444; background:#0a0810; color:white; text-align:center; outline:none;">
                 </td>
