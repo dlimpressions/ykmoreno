@@ -1,4 +1,4 @@
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbw7gnp6dx6DywtMtapzZttYTWaq1pG43XTNvpExw2IVkARrsHIiXUCSf7MhiizMJpJ9GA/exec';
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz2PEEGbuX_jHPqye8a4qaheFUyfdxsyj8j5DZB-2St_7pi47RM1wPG_P-TvJGzsiT4XQ/exec';
 
 const formatterCOP = new Intl.NumberFormat('es-CO', { minimumFractionDigits: 0 });
 function formatPesos(amount) { return '$' + formatterCOP.format(amount); }
@@ -89,7 +89,7 @@ function abrirTirilla(fila, id, productos, subtotal, descuento, total, cliente, 
 
   document.getElementById('ticketContent').innerHTML = `
     <div style="text-align:center;">
-      <h2 style="margin:0;">🌹 SHOP ROSES</h2>
+      <h2 style="margin:0;">👕 YK MORENO</h2>
       <p style="margin:5px 0; font-size:12px;">Tienda Física</p>
       <hr style="border-top:1px dashed #000;">
     </div>
